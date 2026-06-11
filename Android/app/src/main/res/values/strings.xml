@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Prezenta QR</string>
+    <string name="titlu">Pontaj prin cod QR</string>
+    <string name="subtitlu">Scaneaza ecusonul pentru a inregistra sosirea sau plecarea.</string>
+    <string name="scaneaza">SCANEAZA COD QR</string>
+    <string name="reimprospatare">Reimprospateaza</string>
+    <string name="prezenta_azi">Prezenta de azi</string>
+    <string name="gata">Gata.</string>
+</resources>

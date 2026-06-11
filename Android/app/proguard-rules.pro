@@ -1,0 +1,1 @@
+# Reguli ProGuard (gol implicit)
