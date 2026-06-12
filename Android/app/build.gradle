@@ -49,4 +49,7 @@ dependencies {
 
     // Scanare cod QR (ZXing embedded)
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+
+    // Server REST embedat (ruleaza in interiorul aplicatiei, pe 127.0.0.1)
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
 }

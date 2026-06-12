@@ -12,9 +12,10 @@ import ro.dissertation.prezenta.databinding.ActivityMainBinding
 
 /**
  * Ecranul principal:
- *  - buton de scanare cod QR
- *  - lista cu prezenta zilei (citita de pe server)
- *  - mesaj de stare dupa fiecare scanare
+ *  - porneste serverul REST local (embedat) + baza de date SQLite;
+ *  - buton de scanare cod QR;
+ *  - lista cu prezenta zilei (citita de la serverul local);
+ *  - mesaj de stare dupa fiecare scanare.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -22,7 +23,10 @@ class MainActivity : AppCompatActivity() {
     private val randuri = ArrayList<String>()
     private lateinit var adapter: ArrayAdapter<String>
 
-    // Lanseaza scannerul ZXing si primeste rezultatul (API modern, fara onActivityResult)
+    private lateinit var db: DbHelper
+    private var server: LocalServer? = null
+
+    // Lanseaza scannerul ZXing si primeste rezultatul
     private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
         if (result.contents != null) {
             trimiteScanare(result.contents)
@@ -39,10 +43,24 @@ class MainActivity : AppCompatActivity() {
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, randuri)
         binding.listaPrezenta.adapter = adapter
 
+        // Porneste baza de date si serverul local embedat
+        db = DbHelper(this)
+        try {
+            server = LocalServer(db, ApiClient.PORT)
+            server!!.start()
+        } catch (e: Exception) {
+            setStare("Nu pot porni serverul local: ${e.message}")
+        }
+
         binding.btnScaneaza.setOnClickListener { pornesteScanner() }
         binding.btnReimprospatare.setOnClickListener { incarcaLista() }
 
         incarcaLista()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        server?.stop()
     }
 
     private fun pornesteScanner() {
@@ -55,9 +73,9 @@ class MainActivity : AppCompatActivity() {
         scanLauncher.launch(options)
     }
 
-    /** Trimite codul citit catre server si afiseaza rezultatul. */
+    /** Trimite codul citit catre serverul local si afiseaza rezultatul. */
     private fun trimiteScanare(cod: String) {
-        setStare("Se trimite: $cod ...")
+        setStare("Se inregistreaza: $cod ...")
         lifecycleScope.launch {
             try {
                 val r = ApiClient.service.scan(cod)
@@ -70,12 +88,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 incarcaLista()
             } catch (e: Exception) {
-                setStare("Conexiune esuata: ${e.message}")
+                setStare("Eroare interna: ${e.message}")
             }
         }
     }
 
-    /** Citeste prezenta zilei de pe server si o afiseaza in lista. */
+    /** Citeste prezenta zilei de la serverul local si o afiseaza. */
     private fun incarcaLista() {
         lifecycleScope.launch {
             try {
